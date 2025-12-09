@@ -160,10 +160,8 @@ void SqlRouter::parse_table_name(const std::string& sql,
         return;
     }
 
-    // 其他语句先不解析
 }
 
-// 在整条 SQL 中做一次保守的写语句扫描：
 // 只要在非注释/非字符串区域出现 INSERT/UPDATE/DELETE/... 就认为包含写操作。
 static bool contains_write_keyword_anywhere(const std::string& sql) {
     // 要匹配的写关键字（全部大写）
@@ -181,7 +179,7 @@ static bool contains_write_keyword_anywhere(const std::string& sql) {
     for (std::size_t i = 0; i < n; ++i) {
         unsigned char ch = static_cast<unsigned char>(sql[i]);
 
-        // 行注释结束
+
         if (in_line_comment) {
             if (ch == '\n' || ch == '\r') {
                 in_line_comment = false;
@@ -189,7 +187,7 @@ static bool contains_write_keyword_anywhere(const std::string& sql) {
             continue;
         }
 
-        // 块注释结束
+
         if (in_block_comment) {
             if (ch == '*' && i + 1 < n && sql[i + 1] == '/') {
                 in_block_comment = false;
@@ -198,12 +196,12 @@ static bool contains_write_keyword_anywhere(const std::string& sql) {
             continue;
         }
 
-        // 字符串内部
+
         if (in_single_quote) {
             if (ch == '\'') {
                 // 处理 SQL 里的 '' 转义
                 if (i + 1 < n && sql[i + 1] == '\'') {
-                    ++i; // 跳过第二个 '
+                    ++i; 
                 } else {
                     in_single_quote = false;
                 }
@@ -211,16 +209,13 @@ static bool contains_write_keyword_anywhere(const std::string& sql) {
             continue;
         }
 
-        // 此时不在注释/字符串中，先看是否进入注释/字符串
 
-        // 行注释 -- ...
         if (ch == '-' && i + 1 < n && sql[i + 1] == '-') {
             in_line_comment = true;
             ++i;
             continue;
         }
 
-        // 块注释 /* ... */
         if (ch == '/' && i + 1 < n && sql[i + 1] == '*') {
             in_block_comment = true;
             ++i;
@@ -299,8 +294,6 @@ SqlKind SqlRouter::classify(const std::string& sql) {
     }
 
     // ---- 全局扫描：只要出现写关键字，就一律视为写 ----
-    // 这一步会覆盖 “SELECT + INSERT ...” 多语句、
-    // 以及 WITH 子句中包含 UPDATE/INSERT/DELETE 的情况。
     if (contains_write_keyword_anywhere(sql)) {
         return SqlKind::Write;
     }
@@ -325,7 +318,7 @@ SqlAnalysis SqlRouter::analyze(const std::string& sql) {
     // 1. 先解析 hint
     parse_hint(sql, result);
 
-    // 2. 提取第一个单词（会跳过前导注释）
+    // 2. 提取第一个单词
     std::size_t pos = 0;
     std::string first_word = extract_first_word(sql, pos);
     if (first_word.empty()) {
@@ -333,7 +326,6 @@ SqlAnalysis SqlRouter::analyze(const std::string& sql) {
     }
 
     // 3. 用原来的逻辑做读/写分类
-    //    （你可以直接调用 classify，也可以 inline 一份现有逻辑）
     SqlKind base_kind = SqlRouter::classify(sql);
     result.kind = base_kind;
 

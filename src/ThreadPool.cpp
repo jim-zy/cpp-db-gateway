@@ -1,6 +1,6 @@
 #include "ThreadPool.h"
 #include "DbExecutor.h"
-#include "Metrics.h"    // 下一步会用，现在 include 上没问题
+#include "Metrics.h"
 #include "SqlRouter.h"
 
 #include <iostream>
@@ -59,7 +59,7 @@ void ThreadPool::submit(Request req) {
             // 已经在停止过程，不再接受新任务
             return;
         }
-        // ✅ 新增：如果队列满了，拒绝新任务
+        //如果队列满了，拒绝新任务
         if (queue_.size() >= max_queue_size_) {
             const char* msg = "ERR server busy, try later\n";
             ::send(req.client_fd, msg, strlen(msg), 0);

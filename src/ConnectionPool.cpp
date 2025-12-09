@@ -119,9 +119,7 @@ void ConnectionPool::shutdown() {
     }
     idle_conns_.clear();
 
-    // 这里没有强制关闭正在使用的连接：
-    // 等 worker 调用 release 时会看到 stopping_ = true，
-    // 然后直接 PQfinish() 这些连接。
+
     lock.unlock();
 
     // 唤醒所有等待中的 acquire

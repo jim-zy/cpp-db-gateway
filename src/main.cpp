@@ -147,7 +147,7 @@ int main() {
 
     std::cout << "Gateway listening on port 9000..." << std::endl;
 
-    // 简单轮询负载均衡（后面我们会换成“按连接数选最闲的 backend”）
+
     size_t backend_index = 0;
 
     while (true) {
@@ -169,12 +169,11 @@ int main() {
             continue;
         }
 
-        // ✅ 新增：提交任务给线程池处理
+        // 提交任务给线程池处理
         Request req{client_fd, std::move(sql)};
         pool.submit(std::move(req));
     }
 
-    // 理论上走不到这里
     close(listen_fd);
     return 0;
 }

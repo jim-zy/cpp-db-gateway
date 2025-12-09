@@ -44,7 +44,7 @@ GatewayConfig load_gateway_config() {
 
     cfg.worker_threads = read_size_env("GATEWAY_WORKERS", default_workers);
 
-    // ✅ 新增：队列上限（默认 10000）
+    // 队列上限（默认 10000）
     std::size_t default_queue_size = 10000;
     cfg.max_queue_size = read_size_env("GATEWAY_MAX_QUEUE", default_queue_size);
 
