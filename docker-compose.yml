@@ -1,0 +1,58 @@
+version: "3.9"
+
+services:
+  db-primary:
+    image: postgres:16
+    container_name: db-primary
+    environment:
+      POSTGRES_DB: gateway_demo
+      POSTGRES_USER: gateway_user
+      POSTGRES_PASSWORD: gateway_pass
+    ports:
+      - "5432:5432"        # 映射到宿主 5432
+    networks:
+      - gw-net
+
+  db-replica:
+    image: postgres:16
+    container_name: db-replica
+    environment:
+      POSTGRES_DB: gateway_demo
+      POSTGRES_USER: gateway_user
+      POSTGRES_PASSWORD: gateway_pass
+    ports:
+      - "5433:5432"        # 映射到宿主 5433
+    networks:
+      - gw-net
+
+  gateway:
+    build: .
+    container_name: db-gateway
+    depends_on:
+      - db-primary
+      - db-replica
+    environment:
+      # backend 配置
+      PG_PRIMARY_HOST: db-primary
+      PG_PRIMARY_PORT: "5432"
+      PG_PRIMARY_DB: gateway_demo
+      PG_PRIMARY_USER: gateway_user
+      PG_PRIMARY_PASS: gateway_pass
+
+      PG_REPLICA_HOST: db-replica
+      PG_REPLICA_PORT: "5432"
+      PG_REPLICA_DB: gateway_demo
+      PG_REPLICA_USER: gateway_user
+      PG_REPLICA_PASS: gateway_pass
+
+      # 线程池和队列参数
+      GATEWAY_WORKERS: "8"
+      GATEWAY_MAX_QUEUE: "128"
+    ports:
+      - "9000:9000"
+    networks:
+      - gw-net
+
+networks:
+  gw-net:
+    driver: bridge
